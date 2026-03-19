@@ -1,243 +1,171 @@
-# Enhanced High-Frequency Trading System
+# Quantitative Trading System
 
-A comprehensive, production-ready high-frequency trading system with advanced risk management, asynchronous order execution, and high-performance data storage.
+Production-ready high-frequency trading system for Binance (spot & futures) built around a **4-component signal model**.
 
-## 🚀 Key Improvements Implemented
+## Signal Model
 
-### 1. **Security Enhancements**
-- ✅ **Environment Variables**: API keys moved to `.env` file
-- ✅ **Credential Protection**: No hardcoded sensitive data
-- ✅ **Configuration Management**: Centralized parameter management
+```
+Combined = (OB x 0.25) + (Vol x 0.25) + (Conf x 0.25) + (Vel x 0.25)
+```
 
-### 2. **Performance Optimizations**
-- ✅ **Async Order Management**: Non-blocking order execution
-- ✅ **Reduced Latency**: 500ms order monitoring (vs 1s previously)
-- ✅ **Efficient Data Storage**: HDF5 with compression for order book data
-- ✅ **Background Data Writing**: Buffered writes to prevent I/O blocking
-- ✅ **Connection Pooling**: Optimized API calls
+| Component | Source | Description |
+|-----------|--------|-------------|
+| **OB** (Order Book Imbalance) | `src/signals/orderbook_analysis.py`, `book_depth_analyzer.py` | Multi-level depth imbalance with dynamic level selection |
+| **Vol** (Volume Signal) | `src/signals/volume_analyzer.py` | 10 signal types: surges, institutional, accumulation, exhaustion |
+| **Conf** (Volume Confirmation) | `src/strategy/composite_signal_engine.py` | Volume direction confirms order book signal |
+| **Vel** (Price Velocity) | `src/signals/orderbook_dynamics.py` | Order flow direction from level fill tracking |
 
-### 3. **Advanced Position Management**
-- ✅ **Proper Position Tracking**: Actual quantities, values, and P&L
-- ✅ **Multiple Position Types**: Long, short, and flat positions
-- ✅ **Realized/Unrealized P&L**: Comprehensive profit tracking
-- ✅ **Position Limits**: Size and exposure controls
-
-### 4. **Comprehensive Risk Management**
-- ✅ **Stop-Loss Orders**: Automatic risk protection
-- ✅ **Trailing Stops**: Dynamic stop-loss adjustments
-- ✅ **Profit Targets**: Automatic profit taking
-- ✅ **Circuit Breakers**: Trading halts on excessive losses
-- ✅ **Position Size Limits**: Risk-based position sizing
-- ✅ **Volatility-Based Sizing**: Dynamic position sizing
-- ✅ **Value at Risk (VaR)**: Statistical risk measurement
-- ✅ **Drawdown Protection**: Maximum drawdown controls
-
-### 5. **High-Performance Data Storage**
-- ✅ **HDF5 Storage**: Compressed, high-performance data storage
-- ✅ **Buffered Writes**: Batch processing for efficiency
-- ✅ **Order Book Archival**: Structured storage of market data
-- ✅ **Trade History**: Comprehensive trade logging
-- ✅ **Data Compression**: zstandard compression for space efficiency
-
-### 6. **Enhanced Strategy Logic**
-- ✅ **Dynamic Thresholds**: Volatility-adjusted trading signals
-- ✅ **Market Condition Filters**: Spread and volatility filters
-- ✅ **Signal Strength**: Adaptive signal processing
-- ✅ **Multi-timeframe Analysis**: Enhanced decision making
-
-## 📁 Project Structure
+## Project Structure
 
 ```
 quantitative_trading/
-├── .env                        # Environment variables (API keys, config)
-├── requirements.txt            # Python dependencies
-├── composite_signal_bot.py    # Main composite-signal trading bot
-├── position_manager.py        # Position tracking and management
-├── risk_manager.py           # Advanced risk management system
-├── data_store.py             # High-performance data storage
-├── final_live_trading_bot.py # Original improved bot
-├── order_book_collection.py  # Data collection system
-└── data/                     # Data storage directory
-    ├── orderbook_data.h5     # Order book data
-    ├── trades_data.h5        # Trade execution data
-    └── market_data.h5        # Market indicators
+├── src/
+│   ├── strategy/          # Shared signal engine & config (pure computation)
+│   ├── signals/           # Signal generators (orderbook, volume, depth)
+│   ├── backtesting/       # Backtest engine, strategy, data loader, calibrator
+│   ├── execution/         # Live trading bot (ccxt + WebSocket)
+│   ├── data/              # HDF5 data store, live data manager, collectors
+│   ├── risk/              # Risk manager, position manager
+│   ├── optimization/      # Grid/random/Optuna optimizer, walk-forward
+│   └── utils/             # Config, logging, rate limiter, HDF5 locking
+├── backend/               # FastAPI server with 8 route modules
+├── frontend/              # Vanilla HTML/JS/CSS dashboard (no build step)
+├── config/                # JSON configs + calibrated parameters
+├── scripts/               # Data collection, backtest runners, analysis
+├── tests/                 # pytest unit tests
+├── verification/          # Signal-level formula verification
+├── data/                  # HDF5 data files (git-ignored)
+├── logs/                  # Log files (git-ignored)
+└── results/               # Backtest results JSON (git-ignored)
 ```
 
-## 🛠️ Installation
+## Quick Start
 
-1. **Install Dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Install
 
-2. **Configure Environment**:
-   - Copy `.env` file and update with your API credentials
-   - Adjust trading parameters as needed
-
-3. **Run the Enhanced Bot**:
-   ```bash
-   python -m src.execution.composite_signal_bot
-   ```
-
-## ⚙️ Configuration
-
-### Environment Variables (.env)
 ```bash
-# API Credentials
-BINANCE_API_KEY=your_api_key_here
-BINANCE_SECRET_KEY=your_secret_key_here
+pip install -r requirements.txt
+```
 
-# Trading Parameters
+### Configure
+
+Copy `.env.example` to `.env` and set your Binance API credentials:
+
+```bash
+BINANCE_API_KEY=your_api_key
+BINANCE_SECRET_KEY=your_secret_key
 SYMBOL=BNB/FDUSD
-THRESHOLD=0.3
-FEE_RATE=0
-INITIAL_CAPITAL=10000
-MAX_DAILY_LOSS=0.05
-ORDER_TIMEOUT=30
-
-# Data Configuration
-DATA_DIR=data
-BUFFER_SIZE=1000
-LOG_FILE=C:\quantitative_trading\enhanced_trading_bot.log
 ```
 
-## 🔧 Key Components
+### Run
 
-### 1. Position Manager (`position_manager.py`)
-- **Real position tracking** with quantities and values
-- **P&L calculation** (realized and unrealized)
-- **Position limits** and exposure controls
-- **Multi-side support** (long/short/flat)
+```bash
+# Collect historical data
+python scripts/collect_historical_data.py
 
-### 2. Risk Manager (`risk_manager.py`)
-- **Advanced risk metrics** (VaR, drawdown, volatility)
-- **Dynamic position sizing** based on volatility
-- **Stop-loss and profit targets**
-- **Circuit breakers** for extreme market conditions
-- **Order rate limiting**
+# Run backtests (multi-symbol, parallel)
+python scripts/backtest_all_detailed.py
 
-### 3. Data Store (`data_store.py`)
-- **HDF5 storage** for high-performance data access
-- **Compressed storage** with zstandard
-- **Buffered writes** for real-time performance
-- **Background processing** to avoid blocking
+# Start live trading bot
+python src/execution/composite_signal_bot.py
 
-### 4. Composite Signal Bot (`composite_signal_bot.py`)
-- **Async market data processing**
-- **Dynamic threshold adjustment**
-- **Comprehensive logging and monitoring**
-- **Graceful shutdown handling**
-- **Real-time performance reporting**
+# Start web dashboard
+cd backend && uvicorn server:app --reload
+# Open frontend/index.html in browser
 
-## 📊 Performance Improvements
+# Run tests
+pytest
 
-| Metric | Before | After | Improvement |
-|--------|--------|-------|-------------|
-| Order Monitoring | 1s polling | 500ms async | 50% faster |
-| Data Storage | CSV files | HDF5 + compression | 80% space saving |
-| Position Tracking | Boolean flag | Proper position objects | Full P&L tracking |
-| Risk Management | Basic limits | Advanced risk controls | Comprehensive protection |
-| API Security | Hardcoded keys | Environment variables | Secure credential management |
-
-## 🛡️ Risk Management Features
-
-### Circuit Breakers
-- **Total Loss Threshold**: 8% total loss triggers trading halt
-- **Drawdown Limits**: 10% maximum drawdown protection
-- **Cooling Period**: 5-minute recovery time
-
-### Position Controls
-- **Size Limits**: 15% max position size per symbol
-- **Exposure Limits**: 60% max total portfolio exposure
-- **Stop Losses**: 2% stop loss per position
-- **Trailing Stops**: 1.5% trailing stop adjustment
-
-### Volatility-Based Sizing
-- **Target Volatility**: 15% annual volatility target
-- **Dynamic Adjustment**: Position size scales with market volatility
-- **Risk Scaling**: Reduces exposure in high-volatility periods
-
-## 📈 Strategy Enhancements
-
-### Dynamic Thresholds
-- **Volatility Adjustment**: Thresholds scale with market volatility
-- **Noise Filtering**: Higher thresholds in volatile markets
-- **Signal Strength**: Adaptive signal processing
-
-### Market Filters
-- **Spread Filter**: Avoids trading in wide spreads (>0.1%)
-- **Volatility Filter**: Restricts trading in extreme volatility
-- **Time-Based Filters**: Configurable trading hours
-
-## 🔍 Monitoring and Logging
-
-### Comprehensive Reporting
-- **Real-time P&L tracking**
-- **Risk level monitoring**
-- **Position status updates**
-- **Performance metrics**
-- **Data quality monitoring**
-
-### Log Levels
-- **INFO**: Trading decisions and performance
-- **WARNING**: Risk limit approaches
-- **ERROR**: System errors and failures
-- **DEBUG**: Detailed market data analysis
-
-## 🚦 Usage Examples
-
-### Basic Trading
-```python
-from src.execution.composite_signal_bot import CompositeSignalBot
-
-# Initialize and start trading
-bot = CompositeSignalBot(config={}, risk_manager=None)
-bot.start_trading()
+# Run verification suite
+python verification/run_all_verification.py
 ```
 
-### Custom Configuration
-```python
-# Modify configuration before starting
-bot = CompositeSignalBot(config={}, risk_manager=None)
-bot.risk_manager.max_position_size_pct = 0.10  # 10% max position
-bot.risk_manager.circuit_breaker_loss_pct = 0.05  # 5% circuit breaker
-bot.start_trading()
+## Architecture
+
+### Data Flow
+
+**Live Trading:**
+```
+WebSocket --> DataManager --> VolumeAnalyzer + OrderBookDynamics
+         --> CompositeSignalEngine (signal combination)
+         --> RiskManager (position sizing, circuit breaker)
+         --> ccxt (limit entry + OCO exit orders)
 ```
 
-## 🧪 Testing and Validation
+**Backtesting:**
+```
+HDF5 files --> DataLoader --> CompositeSignalStrategy
+           --> CompositeSignalEngine (same shared logic)
+           --> BacktestEngine (simulated execution)
+           --> Results JSON
+```
 
-### Backtesting
-- Parameter optimization with grid search
-- Walk-forward analysis for validation
+### Risk Management
 
-### Paper Trading
-- Test with small amounts on testnet
-- Validate risk management in live conditions
-- Monitor system performance and stability
+Implemented in `src/risk/risk_manager.py`:
 
-## ⚠️ Important Notes
+- **Position sizing**: Volatility-adjusted, max 15% per position, 60% max exposure
+- **Stop loss**: 0.2% / **Trailing stop**: 0.25% / **Profit target**: 0.5%
+- **Circuit breaker**: 8% total loss triggers 5-minute cooldown
+- **Daily loss limit**: 5% / **Max drawdown**: 10%
+- **VaR**: 95% confidence, max 3%
 
-1. **API Keys**: Never commit API keys to version control
-2. **Risk Management**: Always test with small amounts first
-3. **Market Conditions**: Strategy performance varies with market conditions
-4. **Monitoring**: Always monitor the system during live trading
-5. **Backup**: Regular backups of trading data and configurations
+### Data Storage
 
-## 🔄 Migration from Original System
+- HDF5 files with daily rotation in `data/{orderbook,trades}/daily/binance/spot/{YEAR}/`
+- Naming: `binance_spot_SYMBOL_YYYY-MM-DD.h5`
+- Buffered writes (10,000 records per flush), background writer thread
 
-1. **Update Configuration**: Move settings to `.env` file
-2. **Install Dependencies**: `pip install -r requirements.txt`
-3. **Test Components**: Validate each component separately
-4. **Gradual Migration**: Start with paper trading
-5. **Monitor Performance**: Compare with original system
+### Configuration
 
-## 📞 Support and Maintenance
+| File | Purpose |
+|------|---------|
+| `.env` | API keys, symbol, fee rate |
+| `config/default_config.json` | Full system config |
+| `config/backtest_config.json` | Backtest parameters |
+| `config/trading_parameters.json` | Live trading parameters |
+| `config/calibrated_parameters.json` | Optimized signal model |
+| `config/production_data_collection.json` | Multi-symbol collection (15 spot + 7 futures) |
 
-- **Log Analysis**: Check logs for errors and performance issues
-- **Data Monitoring**: Monitor data storage growth and cleanup
-- **Performance Tuning**: Adjust parameters based on market conditions
-- **Risk Review**: Regular review of risk parameters and limits
+### Optimization
 
----
+Unified interface in `src/optimization/parameter_optimizer.py`:
 
-**⚡ This enhanced system provides production-ready HFT capabilities with comprehensive risk management and performance optimization for serious algorithmic trading operations.**
+- Grid search, random search, Latin hypercube sampling
+- Bayesian optimization (Optuna TPE, CMA-ES)
+- Walk-forward analysis for out-of-sample validation
+- Multi-objective: Sharpe, Sortino, Calmar, win rate
+
+### Web Dashboard
+
+Frontend at `frontend/index.html` (pure HTML/JS/CSS with Chart.js):
+
+- Live market data with real-time signal visualization
+- Backtest configuration and execution
+- Parameter optimization interface
+- Results analysis with equity curves
+- Data management and collection status
+- System settings
+
+Backend API at `backend/server.py` (FastAPI):
+
+- 8 route modules: backtest, config, data, live_signal, market, optimization, proxy, results
+
+## Testing
+
+```bash
+# Unit tests
+pytest tests/ -v
+
+# Verification (formula-level validation)
+python verification/run_all_verification.py
+```
+
+Verification covers: orderbook imbalance, volume signals, signal combination, P&L calculations, orderbook dynamics.
+
+## Important Notes
+
+- **Never commit `.env`** -- contains API keys (excluded by `.gitignore`)
+- **Dry run by default** -- set `DRY_RUN=false` in `.env` for real trading
+- **Testnet first** -- set `testnet: true` in `config/default_config.json`
+- **Data files are git-ignored** -- `data/`, `logs/`, `results/` are local only
