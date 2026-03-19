@@ -1,0 +1,67 @@
+{
+  "description": "Historical trade data fetch configuration",
+  "settings": {
+    "rotation": "daily",
+    "parallel": true,
+    "exchange": "binance"
+  },
+  "proxy": {
+    "enabled": true,
+    "http_proxy": "31.59.20.236:6814:yuzoieoh:06hxh0j37y5c",
+    "https_proxy": "",
+    "socks_proxy": "",
+    "_comment": "Proxy formats: 'host:port:user:pass' or 'http://user:pass@host:port'"
+  },
+  "tasks": [
+    {
+      "symbol": "BTCFDUSD",
+      "market": "spot",
+      "start": "2026-01-01 00:00:00",
+      "end": "2026-01-26 00:00:00",
+      "rotation": "daily",
+      "_comment": "Adjust start/end dates as needed"
+    },
+    {
+      "symbol": "ETHFDUSD",
+      "market": "spot",
+      "start": "2026-01-01 00:00:00",
+      "end": "2026-01-26 00:00:00",
+      "rotation": "daily"
+    },
+    {
+      "symbol": "SOLFDUSD",
+      "market": "spot",
+      "start": "2026-01-01 00:00:00",
+      "end": "2026-01-26 00:00:00",
+      "rotation": "daily"
+    },
+    {
+      "symbol": "BNBFDUSD",
+      "market": "spot",
+      "start": "2026-01-01 00:00:00",
+      "end": "2026-01-26 00:00:00",
+      "rotation": "daily"
+    },
+    {
+      "symbol": "XRPFDUSD",
+      "market": "spot",
+        "start": "2026-01-01 00:00:00",
+        "end": "2026-01-26 00:00:00",
+      "rotation": "daily"
+    },
+    {
+      "symbol": "DOGEFDUSD",
+      "market": "spot",
+      "start": "2026-01-01 00:00:00",
+      "end": "2026-01-26 00:00:00",
+      "rotation": "daily"
+    },
+    {
+      "symbol": "LINKFDUSD",
+      "market": "spot",
+      "start": "2026-01-01 00:00:00",
+      "end": "2026-01-26 00:00:00",
+      "rotation": "daily"
+    }
+  ]
+}

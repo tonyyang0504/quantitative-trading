@@ -1,0 +1,73 @@
+{
+  "system": {
+    "name": "HFT Trading System",
+    "version": "1.0.0",
+    "environment": "testnet"
+  },
+  "trading": {
+    "symbol": "BTC/USDT",
+    "exchange": "binance",
+    "testnet": true,
+    "base_order_size": 0.001,
+    "max_position_size": 0.01,
+    "min_order_size": 0.0001
+  },
+  "volume_analysis": {
+    "lookback_periods": 200,
+    "ob_weight": 0.25,
+    "volume_signal_weight": 0.25,
+    "volume_confirmation_weight": 0.25,
+    "velocity_weight": 0.25,
+    "min_volume_confidence": 0.2,
+    "volume_breakout_multiplier": 1.5,
+    "signal_combination_method": "weighted_average",
+    "large_trade_threshold": 0.1,
+    "volume_surge_threshold": 2.0,
+    "imbalance_threshold": 0.3,
+    "institutional_threshold": 5.0
+  },
+  "risk_management": {
+    "initial_capital": 10000.0,
+    "max_daily_loss": 100.0,
+    "max_position_value": 1000.0,
+    "stop_loss_percentage": 0.002,
+    "take_profit_percentage": 0.005,
+    "max_drawdown_percentage": 0.1,
+    "position_sizing_method": "volatility_adjusted",
+    "target_volatility": 0.15,
+    "max_leverage": 1.0,
+    "volatility_interval_seconds": 0.1,
+    "price_history_length": 3000,
+    "max_position_size_pct": 0.15,
+    "max_total_exposure_pct": 0.6,
+    "max_daily_loss_pct": 0.05,
+    "max_var_pct": 0.03,
+    "min_volatility": 0.05,
+    "max_volatility": 0.50,
+    "trailing_stop_pct": 0.0025,
+    "circuit_breaker_loss_pct": 0.08,
+    "circuit_breaker_duration": 300,
+    "max_orders_per_minute": 20,
+    "trailing_stop_ratio": 0.5,
+    "use_dynamic_rr_ratio": true,
+    "min_stop_loss_pct": 0.0005,
+    "max_stop_loss_pct": 0.01,
+    "min_take_profit_pct": 0.001,
+    "max_take_profit_pct": 0.02
+  },
+  "data_storage": {
+    "hdf5_file": "data/trading_data.h5",
+    "buffer_size": 1000,
+    "compression": "zstd",
+    "store_raw_trades": true,
+    "store_volume_bars": true,
+    "store_signals": true
+  },
+  "logging": {
+    "level": "INFO",
+    "log_file": "logs/trading_system.log",
+    "log_trades": true,
+    "log_signals": true,
+    "log_performance": true
+  }
+}

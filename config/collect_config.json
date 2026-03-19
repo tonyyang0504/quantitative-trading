@@ -1,0 +1,61 @@
+{
+  "description": "Unified data collection configuration",
+  "settings": {
+    "rotation": "daily",
+    "parallel": true,
+    "market": "spot",
+    "exchange": "binance"
+  },
+  "proxy": {
+    "enabled": true,
+    "http_proxy": "31.59.20.236:6814:yuzoieoh:06hxh0j37y5c",
+    "https_proxy": "",
+    "socks_proxy": "",
+    "_comment": "Proxy formats: 'host:port:user:pass' or 'http://user:pass@host:port'. Leave https/socks empty to use http_proxy"
+  },
+  "tasks": [
+    {
+      "symbol": "BTCFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "rotation": "daily",
+      "_comment": "FDUSD pairs have zero maker fee - ideal for market making"
+    },
+    {
+      "symbol": "ETHFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "rotation": "daily"
+    },
+    {
+      "symbol": "SOLFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "rotation": "daily"
+    },
+    {
+      "symbol": "BNBFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "rotation": "daily"
+    },
+    {
+      "symbol": "XRPFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "rotation": "daily"
+    },
+    {
+      "symbol": "DOGEFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "rotation": "daily"
+    },
+    {
+      "symbol": "LINKFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "rotation": "daily"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "system": {
+    "name": "Composite Signal Trading System",
+    "version": "1.0.0",
+    "environment": "testnet"
+  },
+  "trading": {
+    "symbol": "BTC/USDT",
+    "exchange": "binance",
+    "testnet": true,
+    "base_order_size": 0.001,
+    "max_position_size": 0.01,
+    "min_order_size": 0.0001,
+    "max_spread_pct": 0.001
+  },
+  "volume_analysis": {
+    "lookback_periods": 200,
+    "ob_weight": 0.25,
+    "volume_signal_weight": 0.25,
+    "volume_confirmation_weight": 0.25,
+    "velocity_weight": 0.25,
+    "min_volume_confidence": 0.2,
+    "volume_breakout_multiplier": 1.5,
+    "signal_combination_method": "weighted_average",
+    "large_trade_threshold": 0.1,
+    "volume_surge_threshold": 2.0,
+    "imbalance_threshold": 0.3,
+    "institutional_threshold": 5.0,
+    "min_trades_for_signal": 50,
+    "min_volume_multiplier": 0.3
+  },
+  "risk_management": {
+    "initial_capital": 10000.0,
+    "max_daily_loss": 100.0,
+    "max_position_value": 1000.0,
+    "stop_loss_percentage": 0.0015,
+    "take_profit_percentage": 0.003,
+    "max_drawdown_percentage": 0.1,
+    "position_sizing_method": "volatility_adjusted",
+    "target_volatility": 0.15,
+    "max_leverage": 1.0,
+    "volatility_interval_seconds": 0.1,
+    "price_history_length": 3000,
+    "ev_base_probability": 0.48,
+    "ev_strength_multiplier": 0.15,
+    "ev_confidence_multiplier": 0.10,
+    "ev_confirmation_multiplier": 0.05,
+    "min_expected_value": 0.002,
+    "max_position_size_pct": 0.15,
+    "max_total_exposure_pct": 0.6,
+    "max_daily_loss_pct": 0.05,
+    "max_var_pct": 0.03,
+    "min_volatility": 0.05,
+    "max_volatility": 0.50,
+    "trailing_stop_pct": 0.0,
+    "fee_rate": 0.001,
+    "circuit_breaker_loss_pct": 0.08,
+    "circuit_breaker_duration": 300,
+    "max_orders_per_minute": 20
+  },
+  "data_storage": {
+    "hdf5_file": "data/volume_trading_data.h5",
+    "buffer_size": 1000,
+    "compression": "zstd",
+    "store_raw_trades": true,
+    "store_volume_bars": true,
+    "store_signals": true
+  },
+  "logging": {
+    "level": "INFO",
+    "log_file": "logs/composite_signal_trading.log",
+    "log_trades": true,
+    "log_signals": true,
+    "log_performance": true
+  }
+}

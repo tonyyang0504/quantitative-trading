@@ -1,0 +1,48 @@
+{
+  "configurations": [
+    {
+      "exchange": "binance",
+      "market": "spot",
+      "symbols": [
+        "BTCFDUSD",
+        "BNBFDUSD",
+        "DOGEFDUSD",
+        "ETHFDUSD",
+        "LINKFDUSD",
+        "SOLFDUSD",
+        "XRPFDUSD",
+        "BTCUSDT",
+        "BNBUSDT",
+        "DOGEUSDT",
+        "ETHUSDT",
+        "LINKUSDT",
+        "SOLUSDT",
+        "XRPUSDT",
+        "FDUSDUSDT"
+      ],
+      "collect": [
+        "orderbook",
+        "trades",
+        "market"
+      ]
+    },
+    {
+      "exchange": "binance",
+      "market": "futures",
+      "symbols": [
+        "BTCUSDT",
+        "BNBUSDT",
+        "DOGEUSDT",
+        "ETHUSDT",
+        "LINKUSDT",
+        "SOLUSDT",
+        "XRPUSDT"
+      ],
+      "collect": [
+        "orderbook",
+        "trades",
+        "market"
+      ]
+    }
+  ]
+}

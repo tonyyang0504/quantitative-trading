@@ -1,0 +1,120 @@
+{
+  "optimization": {
+    "method": "optuna",
+    "n_trials": 100,
+    "timeout": 3600,
+    "n_jobs": 1,
+    "seed": 42,
+    "verbose": true,
+    "save_all_trials": true,
+    "early_stopping_rounds": 20
+  },
+  
+  "objective": {
+    "name": "composite",
+    "weights": {
+      "sharpe": 0.3,
+      "pnl": 0.3,
+      "win_rate": 0.2,
+      "max_drawdown": 0.2
+    },
+    "constraints": {
+      "min_trades": 10,
+      "max_drawdown": -0.3,
+      "min_win_rate": 0.3
+    }
+  },
+  
+  "parameter_space": {
+    "preset": "default",
+    "custom_parameters": {}
+  },
+  
+  "data": {
+    "base_path": "./data/backtesting_sets",
+    "train_pattern": "*.parquet",
+    "train_ratio": 0.7,
+    "validation_ratio": 0.15,
+    "test_ratio": 0.15
+  },
+  
+  "walk_forward": {
+    "enabled": false,
+    "n_windows": 5,
+    "train_ratio": 0.7,
+    "anchored": false,
+    "expanding": true,
+    "robustness_threshold": 0.7
+  },
+  
+  "output": {
+    "results_dir": "./results/optimization",
+    "save_study": true,
+    "study_name": "parameter_optimization",
+    "report_format": "html",
+    "export_trials_csv": true
+  },
+  
+  "optuna_specific": {
+    "sampler": "tpe",
+    "pruner": "median",
+    "storage": null,
+    "load_if_exists": false
+  },
+  
+  "grid_search_specific": {
+    "grid_resolution": 5,
+    "max_combinations": 10000
+  },
+  
+  "parameter_bounds": {
+    "comments": "Override default parameter bounds here",
+    "orderbook_imbalance_threshold": {
+      "low": 0.1,
+      "high": 0.5,
+      "step": 0.05
+    },
+    "volume_imbalance_threshold": {
+      "low": 0.3,
+      "high": 0.9,
+      "step": 0.1
+    },
+    "take_profit_pct": {
+      "low": 0.001,
+      "high": 0.02,
+      "step": 0.001
+    },
+    "stop_loss_pct": {
+      "low": 0.001,
+      "high": 0.015,
+      "step": 0.001
+    },
+    "volatility_window": {
+      "low": 10,
+      "high": 100,
+      "step": 10
+    },
+    "position_size": {
+      "low": 0.1,
+      "high": 1.0,
+      "step": 0.1
+    }
+  },
+  
+  "asset_configs": {
+    "BTCUSDT": {
+      "take_profit_pct": {"low": 0.002, "high": 0.015},
+      "stop_loss_pct": {"low": 0.001, "high": 0.01}
+    },
+    "ETHUSDT": {
+      "take_profit_pct": {"low": 0.003, "high": 0.02},
+      "stop_loss_pct": {"low": 0.002, "high": 0.015}
+    }
+  },
+  
+  "logging": {
+    "level": "INFO",
+    "file": "./logs/optimization/optimization.log",
+    "console": true
+  }
+}

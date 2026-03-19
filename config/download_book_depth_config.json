@@ -1,0 +1,23 @@
+{
+    "description": "Download book depth data from Binance Vision for backtesting",
+    "tasks": [
+        {
+            "symbol": "BTCUSDT",
+            "market": "futures",
+            "days": 30,
+            "data_dir": "data"
+        },
+        {
+            "symbol": "ETHUSDT",
+            "market": "futures",
+            "days": 30,
+            "data_dir": "data"
+        },
+        {
+            "symbol": "SOLUSDT",
+            "market": "futures",
+            "days": 30,
+            "data_dir": "data"
+        }
+    ]
+}

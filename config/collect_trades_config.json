@@ -1,0 +1,54 @@
+{
+    "description": "Configuration for real-time trade data collection",
+    "parallel": true,
+    "rotation": "daily",
+    "tasks": [
+        {
+            "symbol": "BTCFDUSD",
+            "market": "spot",
+            "continuous": true,
+            "_comment": "FDUSD pairs have zero maker fee - ideal for market making"
+        },
+        {
+            "symbol": "ETHFDUSD",
+            "market": "spot",
+            "continuous": true
+        },
+        {
+            "symbol": "SOLFDUSD",
+            "market": "spot",
+            "continuous": true
+        },
+        {
+            "symbol": "BNBFDUSD",
+            "market": "spot",
+            "continuous": true
+        },
+        {
+            "symbol": "XRPFDUSD",
+            "market": "spot",
+            "continuous": true
+        },
+        {
+            "symbol": "DOGEFDUSD",
+            "market": "spot",
+            "continuous": true
+        },
+        {
+            "symbol": "LINKFDUSD",
+            "market": "spot",
+            "continuous": true
+        }
+    ],
+    "notes": {
+        "defaults": "resume, verify, deduplicate, fill_gaps are all TRUE by default",
+        "override_defaults": "Set to false in config or use --no-* flags to disable",
+        "websocket": "Collection always uses WebSocket for real-time trades",
+        "dual_mode": "When resuming with existing data, dual mode (WS+REST backfill) is automatic",
+        "parallel": "All symbols collected simultaneously with parallel=true",
+        "rotation": "daily rotation creates new files each day in data/trades/{rotation}/...",
+        "continuous": "Runs until stopped with Ctrl+C when continuous=true",
+        "fdusd_advantage": "FDUSD spot pairs have 0% maker fee, 0.1% taker fee",
+        "data_format": "HDF5 with gzip compression, sorted by order_id for correct sequence"
+    }
+}

@@ -1,0 +1,150 @@
+{
+  "_description": "Default parameters for live trading - MUST MATCH backtesting defaults exactly",
+  "_version": "1.0.0",
+  "_note": "All values here are the canonical defaults. Backtest uses these same values.",
+  
+  "signal_combination": {
+    "_description": "4-component signal combination weights (must sum to 1.0)",
+    "ob_weight": 0.25,
+    "volume_signal_weight": 0.25,
+    "volume_confirmation_weight": 0.25,
+    "velocity_weight": 0.25,
+    "signal_combination_method": "weighted_average"
+  },
+  
+  "thresholds": {
+    "_description": "Signal thresholds and veto logic",
+    "base_threshold": 0.3,
+    "min_volume_confidence": 0.2,
+    "volume_veto_threshold": -0.7,
+    "min_volume_confirmation_threshold": 0.3
+  },
+  
+  "dynamic_threshold": {
+    "_description": "Volatility-based dynamic threshold adjustment",
+    "use_dynamic_orderbook_threshold": true,
+    "use_dynamic_volume_threshold": true,
+    "target_volatility": 0.15,
+    "min_vol_adjustment": 0.5,
+    "max_vol_adjustment": 2.0,
+    "volatility_lookback": 50
+  },
+  
+  "volume_analyzer": {
+    "_description": "Volume analyzer core parameters",
+    "lookback_periods": 200,
+    "volume_surge_threshold": 2.0,
+    "imbalance_threshold": 0.3,
+    "institutional_threshold": 5.0,
+    "large_trade_threshold": 0.1
+  },
+  
+  "volume_analyzer_detection": {
+    "_description": "Volume analyzer detection method parameters (magic numbers)",
+    "volume_surge_max_confidence_ratio": 5.0,
+    "institutional_large_trade_ratio": 0.5,
+    "institutional_buy_sell_ratio": 1.5,
+    "institutional_max_confidence_trades": 10,
+    "institutional_recent_trades_lookback": 20,
+    "accumulation_min_bars": 10,
+    "accumulation_imbalance_threshold": 0.2,
+    "accumulation_consistency_threshold": 0.7,
+    "accumulation_strength_multiplier": 5.0,
+    "breakout_min_bars": 20,
+    "breakout_recent_bars_exclude": 5,
+    "breakout_volume_ratio": 1.5,
+    "breakout_price_threshold": 0.002,
+    "exhaustion_lookback_bars": 30,
+    "exhaustion_recent_bars": 10,
+    "exhaustion_volume_trend_threshold": 0.1,
+    "exhaustion_price_move_threshold": 0.01
+  },
+  
+  "signal_type_weights": {
+    "_description": "Weights for each volume signal type",
+    "bullish_volume_surge": 0.8,
+    "bearish_volume_surge": -0.8,
+    "volume_imbalance_buy": 0.6,
+    "volume_imbalance_sell": -0.6,
+    "institutional_buying": 0.9,
+    "institutional_selling": -0.9,
+    "accumulation_pattern": 0.7,
+    "distribution_pattern": -0.7,
+    "volume_breakout": 0.5,
+    "volume_exhaustion": 0.3
+  },
+  
+  "volume_requirements": {
+    "_description": "Minimum volume requirements for signals",
+    "min_trades_for_signal": 50,
+    "min_volume_multiplier": 0.3,
+    "volume_breakout_multiplier": 1.5
+  },
+  
+  "orderbook_dynamics": {
+    "_description": "OrderBookDynamics analyzer parameters",
+    "lookback_seconds": 300.0,
+    "num_levels": 20,
+    "min_observations": 10,
+    "time_window_seconds": 60.0,
+    "confidence_factor": 0.8,
+    "trending_velocity_threshold": 0.7,
+    "ranging_velocity_threshold": 0.3,
+    "trending_rr_ratio": 1.5,
+    "normal_rr_ratio": 1.5,
+    "ranging_rr_ratio": 1.5
+  },
+  
+  "tp_sl": {
+    "_description": "Take-profit and stop-loss parameters",
+    "use_dynamic_tp_sl": true,
+    "use_dynamic_rr_ratio": true,
+    "target_rr_ratio": 1.5,
+    "enable_trailing_stop": false,
+    "min_edge_pct": 0.0005,
+    "trailing_stop_ratio": 0.5,
+    
+    "static_stop_loss_pct": 0.002,
+    "static_take_profit_pct": 0.005,
+    "static_trailing_stop_pct": 0.0025,
+    
+    "min_stop_loss_pct": 0.0005,
+    "max_stop_loss_pct": 0.01,
+    "min_take_profit_pct": 0.001,
+    "max_take_profit_pct": 0.02
+  },
+  
+  "fees": {
+    "_description": "Trading fee structure (FDUSD pairs: 0% maker, 0.1% taker)",
+    "maker_fee_rate": 0.0,
+    "taker_fee_rate": 0.001
+  },
+  
+  "risk_management": {
+    "_description": "Risk management and circuit breaker settings",
+    "initial_capital": 10000.0,
+    "max_position_size_pct": 0.15,
+    "max_total_exposure_pct": 0.60,
+    "max_daily_loss_pct": 0.05,
+    "max_drawdown_pct": 0.10,
+    "min_volatility": 0.05,
+    "max_volatility": 0.50,
+    "circuit_breaker_loss_pct": 0.08,
+    "circuit_breaker_duration": 300,
+    "max_hold_periods": 100
+  },
+  
+  "expected_value": {
+    "_description": "Expected value calculation parameters",
+    "ev_base_probability": 0.48,
+    "ev_strength_multiplier": 0.15,
+    "ev_confidence_multiplier": 0.10,
+    "ev_confirmation_multiplier": 0.05,
+    "min_expected_value": 0.002
+  },
+  
+  "spread": {
+    "_description": "Spread protection settings",
+    "max_spread_pct": 0.001
+  }
+}

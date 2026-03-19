@@ -1,0 +1,25 @@
+{
+  "_note": "Using code defaults until properly calibrated with sufficient data. Run parameter_calibrator with at least 2 weeks of data to generate real values.",
+  "win_probability_model": {
+    "base_probability": 0.48,
+    "strength_multiplier": 0.15,
+    "confidence_multiplier": 0.10,
+    "confirmation_multiplier": 0.05
+  },
+  "recommended_thresholds": {
+    "min_signal_strength": 0.3,
+    "min_confidence": 0.2,
+    "min_expected_value": 0.002
+  },
+  "model_statistics": {
+    "r_squared": 0,
+    "mean_absolute_error": 0,
+    "sample_size": 0
+  },
+  "calibration_period": {
+    "training_start": "",
+    "training_end": "",
+    "validation_start": "",
+    "validation_end": ""
+  }
+}

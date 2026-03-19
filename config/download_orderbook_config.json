@@ -1,0 +1,26 @@
+{
+  "description": "Download historical order book data from data.binance.vision",
+  "tasks": [
+    {
+      "symbol": "BTCUSDT",
+      "market": "futures",
+      "days": 30,
+      "depth": 20,
+      "comment": "BTC futures order book - 30 days"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "market": "futures",
+      "days": 30,
+      "depth": 20,
+      "comment": "ETH futures order book - 30 days"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "market": "futures",
+      "days": 30,
+      "depth": 20,
+      "comment": "SOL futures order book - 30 days"
+    }
+  ]
+}

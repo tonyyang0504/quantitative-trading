@@ -1,0 +1,58 @@
+{
+  "description": "Order book collection configuration for FDUSD spot pairs (zero maker fee)",
+  "notes": {
+    "method": "websocket (default) - lower latency, more efficient",
+    "snapshot_interval_ms": "1000ms default (1 snapshot/sec), 0 = save all updates",
+    "depth": "20 levels (maximum for partial depth stream)",
+    "market": "spot - FDUSD pairs only available on spot market",
+    "continuous": "true = run forever until Ctrl+C",
+    "parallel": "true = collect all symbols simultaneously",
+    "rotation": "daily|weekly|monthly|yearly|none - file rotation period"
+  },
+  "parallel": true,
+  "rotation": "daily",
+  "tasks": [
+    {
+      "symbol": "BTCFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "comment": "BTC/FDUSD spot - zero maker fee"
+    },
+    {
+      "symbol": "BNBFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "comment": "BNB/FDUSD spot - zero maker fee"
+    },
+    {
+      "symbol": "DOGEFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "comment": "DOGE/FDUSD spot - zero maker fee"
+    },
+    {
+      "symbol": "ETHFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "comment": "ETH/FDUSD spot - zero maker fee"
+    },
+    {
+      "symbol": "LINKFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "comment": "LINK/FDUSD spot - zero maker fee"
+    },
+    {
+      "symbol": "SOLFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "comment": "SOL/FDUSD spot - zero maker fee"
+    },
+    {
+      "symbol": "XRPFDUSD",
+      "market": "spot",
+      "continuous": true,
+      "comment": "XRP/FDUSD spot - zero maker fee"
+    }
+  ]
+}
