@@ -499,7 +499,10 @@ class BinanceRealtimeOrderBookCollector:
                 actual_gap
             )
             self.stats['gaps'].append(gap_info)
-            
+            # Keep only recent gaps to prevent memory growth in long-running sessions
+            if len(self.stats['gaps']) > 1000:
+                self.stats['gaps'] = self.stats['gaps'][-500:]
+
             gap_start_str = datetime.fromtimestamp(self.last_recorded_timestamp).strftime('%Y-%m-%d %H:%M:%S')
             gap_end_str = datetime.fromtimestamp(current_timestamp).strftime('%Y-%m-%d %H:%M:%S')
             
@@ -797,9 +800,9 @@ class BinanceRealtimeOrderBookCollector:
                 snapshot = await self.fetch_rest_snapshot(session, symbol)
                 
                 if snapshot:
-                    snapshots.append(snapshot)
+                    # Don't accumulate in memory — on_snapshot handles saving to disk
                     self.stats['snapshots_collected'] += 1
-                    
+
                     if on_snapshot:
                         on_snapshot(snapshot)
                 
@@ -942,10 +945,10 @@ class BinanceRealtimeOrderBookCollector:
                                 if snapshot is None:
                                     logger.warning(f"[{symbol}] get_snapshot returned None!")
                                     continue
-                                snapshots.append(snapshot)
+                                # Don't accumulate in memory — on_snapshot handles saving to disk
                                 self.stats['snapshots_collected'] += 1
                                 last_snapshot_time = current_time
-                                
+
                                 if on_snapshot:
                                     on_snapshot(snapshot)
                             

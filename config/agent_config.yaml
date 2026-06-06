@@ -1,0 +1,45 @@
+# HFT Agent Team Configuration
+
+redis:
+  url: "redis://localhost:6379/1"  # Use DB 1 to avoid conflicts with other projects
+
+orchestrator:
+  cycle_interval_seconds: 30
+  max_concurrent_backtests: 4
+
+data:
+  backtesting_dir: "data/backtesting_sets"
+  min_hours_for_backtest: 24           # Trigger backtesting after 24h of new data
+  accumulation_check_interval_seconds: 1800  # Check accumulation every 30 min
+  symbols:
+    - "BNBFDUSD"
+    - "BTCFDUSD"
+    - "DOGEFDUSD"
+    - "ETHFDUSD"
+    - "LINKFDUSD"
+    - "SOLFDUSD"
+    - "XRPFDUSD"
+
+claude:
+  model: "claude-opus-4-6"
+  max_turns: 50
+  timeout_seconds: 600
+
+pipeline:
+  auto_backtest_on_new_data: true
+  auto_optimize_after_backtest: true
+  require_risk_approval: true
+
+agents:
+  data_engineer:
+    cycle_interval_seconds: 60    # Check data accumulation every 60 seconds
+  optimization_engineer:
+    cycle_interval_seconds: 30    # Check task queue every 30s
+  performance_analyst:
+    # Claude Code agent — invoked by orchestrator via workspace
+  strategy_engineer:
+    # Claude Code agent — invoked by orchestrator via workspace
+  risk_officer:
+    # Claude Code agent — invoked by orchestrator via workspace
+  operations_manager:
+    # Claude Code agent — invoked by orchestrator via workspace

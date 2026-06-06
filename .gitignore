@@ -40,3 +40,7 @@ Desktop.ini
 
 # Claude Code
 .claude/
+
+# Proxy lists (contain host:port:user:pass credentials)
+config/proxies.txt
+config/working_proxies.txt
