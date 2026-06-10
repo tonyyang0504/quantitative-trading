@@ -3,19 +3,21 @@ Market data endpoints: symbols, klines, and WebSocket proxy.
 """
 
 import asyncio
+import gzip
 import json
 import logging
 import queue
 import threading
+import time
 import uuid
 
 import requests
 import websocket as ws_client
 
-from typing import Dict
+from typing import Dict, Tuple
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, Response, WebSocket, WebSocketDisconnect
 
 from backend.state import proxy_config
 
@@ -26,15 +28,40 @@ router = APIRouter(tags=["market"])
 # Track active WebSocket connections
 active_ws_connections: Dict[str, asyncio.Task] = {}
 
+# Pre-gzipped response-bytes cache for /api/symbols, keyed by `market`.
+# Each entry is (timestamp, gzip_bytes); served directly on a hit so JSON
+# serialization and GZipMiddleware recompression no longer run on the event
+# loop per request.
+_SYMBOLS_CACHE_TTL = 300  # seconds
+_symbols_response_cache: Dict[str, Tuple[float, bytes]] = {}
+
+
+def _gzip_json_response(payload: bytes) -> Response:
+    """Build a Response from pre-gzipped JSON bytes, bypassing GZipMiddleware."""
+    return Response(
+        content=payload,
+        media_type="application/json",
+        headers={
+            "Content-Encoding": "gzip",
+            "Vary": "Accept-Encoding",
+        },
+    )
+
 
 @router.get("/api/symbols")
-async def get_symbols(market: str = "all"):
+def get_symbols(market: str = "all"):
     """
     Get all available Binance trading symbols.
     Args:
         market: 'futures', 'spot', or 'all' (default)
     Uses proxy if configured.
     """
+    # Serve pre-gzipped bytes on a fresh cache hit (sub-ms, no event-loop
+    # serialize/gzip work).
+    cached = _symbols_response_cache.get(market)
+    if cached is not None and (time.monotonic() - cached[0]) < _SYMBOLS_CACHE_TTL:
+        return _gzip_json_response(cached[1])
+
     try:
         proxies = None
         if proxy_config["enabled"]:
@@ -130,7 +157,11 @@ async def get_symbols(market: str = "all"):
         result["spotCount"] = len(result["spot"])
         result["totalCount"] = result["futuresCount"] + result["spotCount"]
 
-        return result
+        # Serialize + gzip once, cache the bytes, and return them directly so
+        # subsequent requests skip both JSON serialization and GZipMiddleware.
+        gzip_bytes = gzip.compress(json.dumps(result).encode("utf-8"), 6)
+        _symbols_response_cache[market] = (time.monotonic(), gzip_bytes)
+        return _gzip_json_response(gzip_bytes)
 
     except Exception as e:
         logger.error(f"Failed to fetch symbols: {e}")

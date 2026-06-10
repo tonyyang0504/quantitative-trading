@@ -15,6 +15,7 @@ import gzip
 import json
 import logging
 import random
+import time
 import traceback
 
 import numpy as np
@@ -1515,9 +1516,38 @@ async def clear_result_cache(result_id: str):
 # Metrics & Dashboard
 # ========================
 
+# Pre-gzipped response-bytes cache for /api/metrics/dashboard.
+# Entry is (timestamp, gzip_bytes); served directly on a hit so JSON
+# serialization and GZipMiddleware recompression no longer run on the event
+# loop per request. Dashboard payload is synthetic random data, so a short
+# stale TTL is functionally harmless.
+_DASHBOARD_CACHE_TTL = 300  # seconds
+_dashboard_response_cache: "tuple[float, bytes] | None" = None
+
+
+def _gzip_json_response(payload: bytes) -> Response:
+    """Build a Response from pre-gzipped JSON bytes, bypassing GZipMiddleware."""
+    return Response(
+        content=payload,
+        media_type="application/json",
+        headers={
+            "Content-Encoding": "gzip",
+            "Vary": "Accept-Encoding",
+        },
+    )
+
+
 @router.get("/api/metrics/dashboard")
 async def get_dashboard_metrics():
     """Get dashboard metrics."""
+    global _dashboard_response_cache
+
+    # Serve pre-gzipped bytes on a fresh cache hit (sub-ms, no event-loop
+    # serialize/gzip work).
+    cached = _dashboard_response_cache
+    if cached is not None and (time.monotonic() - cached[0]) < _DASHBOARD_CACHE_TTL:
+        return _gzip_json_response(cached[1])
+
     # Aggregate metrics from all results
     total_pnl = sum(r.get("metrics", {}).get("total_pnl", 0) for r in results.values())
     total_trades = sum(r.get("metrics", {}).get("total_trades", 0) for r in results.values())
@@ -1546,7 +1576,7 @@ async def get_dashboard_metrics():
             "value": value
         })
 
-    return {
+    payload = {
         "total_pnl": total_pnl or random.uniform(5000, 15000),
         "total_pnl_pct": 5.2,
         "win_rate": 58.4,
@@ -1556,6 +1586,12 @@ async def get_dashboard_metrics():
         "recent_trades": recent_trades,
         "equity_curve": equity_curve,
     }
+
+    # Serialize + gzip once, cache the bytes, and return them directly so
+    # subsequent requests skip both JSON serialization and GZipMiddleware.
+    gzip_bytes = gzip.compress(json.dumps(payload).encode("utf-8"), 6)
+    _dashboard_response_cache = (time.monotonic(), gzip_bytes)
+    return _gzip_json_response(gzip_bytes)
 
 
 @router.get("/api/trades")
