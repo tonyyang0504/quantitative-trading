@@ -11,6 +11,7 @@ Usage:
     uvicorn backend.server:app --reload --port 8000
 """
 
+import gzip
 import logging
 import os
 import sys
@@ -20,10 +21,10 @@ import uvicorn
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 # Load environment variables from .env file
@@ -109,15 +110,25 @@ if frontend_path.exists():
     app.mount("/js", StaticFiles(directory=frontend_path / "js"), name="js")
 
 
+_index_path = Path(__file__).parent.parent / "frontend" / "index.html"
+_INDEX_HTML_GZIP = (
+    gzip.compress(_index_path.read_bytes(), compresslevel=9)
+    if _index_path.exists() else None
+)
+
+
 @app.get("/")
-async def serve_frontend():
-    """Serve the frontend HTML."""
-    index_path = Path(__file__).parent.parent / "frontend" / "index.html"
-
-    if index_path.exists():
-        return FileResponse(index_path)
-
-    return {"message": "Frontend not found. Place index.html in frontend/"}
+async def serve_frontend(request: Request):
+    """Serve the frontend HTML (precompressed, cached in memory)."""
+    if _INDEX_HTML_GZIP is None:
+        return {"message": "Frontend not found. Place index.html in frontend/"}
+    if "gzip" in request.headers.get("accept-encoding", ""):
+        return Response(
+            content=_INDEX_HTML_GZIP,
+            media_type="text/html",
+            headers={"Content-Encoding": "gzip", "Vary": "Accept-Encoding"},
+        )
+    return FileResponse(_index_path)  # fallback for non-gzip clients
 
 
 # ========================
