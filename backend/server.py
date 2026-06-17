@@ -85,6 +85,20 @@ app.include_router(proxy_router)
 app.include_router(market_router)
 
 # ========================
+# Startup Pre-warm
+# ========================
+
+from backend.routers.market import get_symbols
+
+
+@app.on_event("startup")
+async def _prewarm_symbols():
+    try:
+        await get_symbols(market="all")   # populate _SYMBOLS_CACHE["all"] before serving
+    except Exception as e:
+        logger.warning(f"symbols pre-warm failed: {e}")
+
+# ========================
 # Health Check
 # ========================
 
