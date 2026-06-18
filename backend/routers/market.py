@@ -7,6 +7,7 @@ import json
 import logging
 import queue
 import threading
+import time
 import uuid
 
 import requests
@@ -26,6 +27,10 @@ router = APIRouter(tags=["market"])
 # Track active WebSocket connections
 active_ws_connections: Dict[str, asyncio.Task] = {}
 
+# In-process TTL cache of assembled /api/symbols results, keyed by market.
+_SYMBOLS_CACHE: Dict[str, tuple] = {}
+_SYMBOLS_TTL = 300  # seconds
+
 
 @router.get("/api/symbols")
 async def get_symbols(market: str = "all"):
@@ -36,6 +41,10 @@ async def get_symbols(market: str = "all"):
     Uses proxy if configured.
     """
     try:
+        cached = _SYMBOLS_CACHE.get(market)
+        if cached and (time.monotonic() - cached[0]) < _SYMBOLS_TTL:
+            return cached[1]
+
         proxies = None
         if proxy_config["enabled"]:
             proxy_url = proxy_config.get("http_proxy") or proxy_config.get("https_proxy")
@@ -130,6 +139,7 @@ async def get_symbols(market: str = "all"):
         result["spotCount"] = len(result["spot"])
         result["totalCount"] = result["futuresCount"] + result["spotCount"]
 
+        _SYMBOLS_CACHE[market] = (time.monotonic(), result)
         return result
 
     except Exception as e:
